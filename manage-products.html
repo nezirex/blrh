@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Manage Products — Best Amazon Finds</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --orange: #f97316;
+    --orange-dark: #ea580c;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --danger: #ef4444;
+    --success: #22c55e;
+    --radius: 12px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    color: white;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .topbar-logo { font-size: 22px; font-weight: 800; }
+  .topbar-logo span { color: var(--orange); }
+  .topbar-badge {
+    background: var(--orange);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+  .topbar-actions { display: flex; gap: 10px; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    text-decoration: none;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--orange); color: white; }
+  .btn-primary:hover { background: var(--orange-dark); }
+  .btn-outline { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,0.3); }
+  .btn-outline:hover { background: rgba(255,255,255,0.1); }
+  .btn-green { background: var(--success); color: white; }
+  .btn-green:hover { background: #16a34a; }
+  .btn-red { background: var(--danger); color: white; padding: 7px 12px; font-size: 13px; }
+  .btn-red:hover { background: #dc2626; }
+  .btn-ghost { background: #f1f5f9; color: var(--text); }
+  .btn-ghost:hover { background: #e2e8f0; }
+  .btn-sm { padding: 6px 12px; font-size: 13px; }
+
+  /* LAYOUT */
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 20px; }
+
+  /* INSTRUCTIONS CARD */
+  .info-card {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border: 1.5px solid #fcd34d;
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 32px;
+  }
+  .info-card h2 { font-size: 16px; font-weight: 700; color: #92400e; margin-bottom: 12px; }
+  .info-card ol { padding-left: 20px; color: #78350f; font-size: 14px; line-height: 1.9; }
+  .info-card ol li strong { color: #92400e; }
+
+  /* SECTION HEADER */
+  .section-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .section-hdr h2 { font-size: 20px; font-weight: 700; }
+  .product-count-badge {
+    background: var(--orange);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+
+  /* PRODUCT LIST */
+  .product-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 32px; }
+
+  .product-item {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .product-item:hover { border-color: var(--orange); box-shadow: 0 2px 12px rgba(249,115,22,0.12); }
+
+  .product-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #f1f5f9;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+  .product-info { flex: 1; min-width: 0; }
+  .product-title { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .product-meta { display: flex; gap: 10px; margin-top: 5px; flex-wrap: wrap; }
+  .meta-pill {
+    font-size: 12px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  .pill-price { background: #dcfce7; color: #166534; }
+  .pill-cat { background: #e0f2fe; color: #0c4a6e; }
+  .pill-rating { background: #fef3c7; color: #92400e; }
+  .pill-badge { background: #fce7f3; color: #9d174d; }
+
+  .product-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+  /* MODAL OVERLAY */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .overlay.hidden { display: none; }
+
+  .modal {
+    background: white;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 620px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; background: white; z-index: 1;
+    border-radius: 16px 16px 0 0;
+  }
+  .modal-header h3 { font-size: 18px; font-weight: 700; }
+  .modal-close { background: none; border: none; cursor: pointer; font-size: 22px; color: var(--muted); line-height: 1; }
+  .modal-close:hover { color: var(--text); }
+  .modal-body { padding: 24px; }
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    position: sticky; bottom: 0; background: white;
+    border-radius: 0 0 16px 16px;
+  }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0.3px; }
+  label span { color: var(--danger); }
+  input, select, textarea {
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    background: white;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(249,115,22,0.1);
+  }
+  textarea { resize: vertical; min-height: 70px; }
+  .hint { font-size: 12px; color: var(--muted); }
+
+  /* IMAGE PREVIEW */
+  .image-preview-wrap { margin-top: 10px; }
+  .image-preview {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #f1f5f9;
+    display: block;
+  }
+  .image-preview.hidden { display: none; }
+
+  /* BENEFITS GROUP */
+  .benefits-row { display: flex; flex-direction: column; gap: 8px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #1e293b;
+    color: white;
+    padding: 14px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 999;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transform: translateY(0);
+    transition: transform 0.3s, opacity 0.3s;
+  }
+  .toast.hidden { transform: translateY(20px); opacity: 0; pointer-events: none; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-state h3 { font-size: 18px; font-weight: 600; color: var(--text); }
+  .empty-state p { margin-top: 6px; font-size: 14px; }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+  /* FILTERS SECTION */
+  .filters-section {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 32px;
+  }
+  .filters-section h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .filters-section p { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .filter-list { display: flex; flex-direction: column; gap: 10px; }
+  .filter-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .filter-row input { flex: 1; }
+  .filter-row .remove-btn {
+    background: none;
+    border: 1.5px solid var(--danger);
+    color: var(--danger);
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .filter-row .remove-btn:hover { background: var(--danger); color: white; }
+  .filter-row .remove-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .topbar { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .topbar-actions { width: 100%; justify-content: flex-end; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">Best <span>Amazon</span> Finds</div>
+    <span class="topbar-badge">ADMIN TOOL</span>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-outline" onclick="loadFromFile()">📂 Load JSON File</button>
+    <button class="btn btn-green" onclick="downloadJSON()">⬇ Download products.json</button>
+  </div>
+</div>
+
+<!-- HIDDEN FILE INPUT -->
+<input type="file" id="fileInput" accept=".json" style="display:none" onchange="handleFileLoad(event)" />
+
+<div class="container">
+
+  <!-- INSTRUCTIONS -->
+  <div class="info-card">
+    <h2>📋 How to add / update products — No coding needed!</h2>
+    <ol>
+      <li>Use <strong>+ Add New Product</strong> below to fill in the details.</li>
+      <li>Click <strong>✏️ Edit</strong> on any product to change it, or 🗑 Delete to remove it.</li>
+      <li>When done, click <strong>⬇ Download products.json</strong> (top right).</li>
+      <li>Open your <strong>Netlify site dashboard</strong> → go to your GitHub repo → find <code>public/products.json</code> → click "Edit" → paste the contents → commit.</li>
+      <li>Netlify will automatically redeploy your site with the new products! ✅</li>
+    </ol>
+  </div>
+
+  <!-- PRODUCTS SECTION -->
+  <div class="section-hdr">
+    <h2>🛍 Products <span class="product-count-badge" id="countBadge">0</span></h2>
+    <button class="btn btn-primary" onclick="openAddModal()">+ Add New Product</button>
+  </div>
+
+  <div class="product-list" id="productList"></div>
+
+  <hr class="divider" />
+
+  <!-- FILTER BUTTONS SECTION -->
+  <div class="filters-section">
+    <h3>🔘 Filter Buttons</h3>
+    <p>These are the filter buttons shown at the top of your store. "All" is always first. Add any category name you use in products above.</p>
+    <div class="filter-list" id="filterList"></div>
+    <br />
+    <button class="btn btn-ghost btn-sm" onclick="addFilter()">+ Add Filter</button>
+  </div>
+
+</div>
+
+<!-- ADD / EDIT MODAL -->
+<div class="overlay hidden" id="overlay" onclick="closeModalOnBg(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Add New Product</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+
+        <div class="form-group full">
+          <label>Product Title <span>*</span></label>
+          <input type="text" id="f_title" placeholder="e.g. Prestige Induction Cooktop 1600W" />
+        </div>
+
+        <div class="form-group">
+          <label>Sale Price <span>*</span></label>
+          <input type="text" id="f_price" placeholder="₹1,899" />
+        </div>
+
+        <div class="form-group">
+          <label>Original Price <small>(optional)</small></label>
+          <input type="text" id="f_originalPrice" placeholder="₹3,495" />
+        </div>
+
+        <div class="form-group full">
+          <label>Amazon Affiliate Link <span>*</span></label>
+          <input type="url" id="f_link" placeholder="https://www.amazon.in/dp/XXXXXXXXX?tag=YOUR_TAG" />
+          <span class="hint">Replace YOUR_TAG with your Amazon Associates tracking ID.</span>
+        </div>
+
+        <div class="form-group full">
+          <label>Product Image URL <span>*</span></label>
+          <input type="url" id="f_image" placeholder="https://images.unsplash.com/..." oninput="updateImagePreview()" />
+          <div class="image-preview-wrap">
+            <img class="image-preview hidden" id="imagePreview" src="" alt="Preview" onerror="this.classList.add('hidden')" onload="this.classList.remove('hidden')" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Category <span>*</span></label>
+          <input type="text" id="f_category" placeholder="kitchen / cleaning / home / gadgets" />
+          <span class="hint">Must match a filter value to appear in that filter tab.</span>
+        </div>
+
+        <div class="form-group">
+          <label>Rating (0–5)</label>
+          <input type="number" id="f_rating" placeholder="4.5" min="0" max="5" step="0.1" />
+        </div>
+
+        <div class="form-group">
+          <label>Review Count</label>
+          <input type="text" id="f_reviews" placeholder="32,000+" />
+        </div>
+
+        <div class="form-group">
+          <label>Badge Label <small>(optional)</small></label>
+          <input type="text" id="f_badge" placeholder="#1 Best Seller / Hot Deal / New" />
+          <span class="hint">Leave blank to hide the badge.</span>
+        </div>
+
+        <div class="form-group full">
+          <label>Key Benefits <span>*</span> <small>(exactly 3 bullet points)</small></label>
+          <div class="benefits-row">
+            <input type="text" id="f_b1" placeholder="Benefit 1 — e.g. Heats water in 3 minutes" />
+            <input type="text" id="f_b2" placeholder="Benefit 2 — e.g. Auto shut-off safety feature" />
+            <input type="text" id="f_b3" placeholder="Benefit 3 — e.g. 7 preset cooking menus" />
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProduct()">Save Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast hidden" id="toast">
+  <span id="toastIcon">✅</span>
+  <span id="toastMsg">Saved!</span>
+</div>
+
+<script>
+  // ───────────────────────────────────────────────
+  // STATE
+  // ───────────────────────────────────────────────
+  let products = [];
+  let filters = [
+    { label: "All",        value: "all"      },
+    { label: "Under ₹500", value: "under500" },
+    { label: "Kitchen",    value: "kitchen"  },
+    { label: "Cleaning",   value: "cleaning" }
+  ];
+  let editingId = null;
+  let nextId = 100;
+
+  // Try loading products.json from same folder
+  window.addEventListener('DOMContentLoaded', () => {
+    fetch('public/products.json')
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(data => {
+        products = data.products || [];
+        filters = data.filters || filters;
+        nextId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+        render();
+        showToast('✅', 'Loaded products.json from project!');
+      })
+      .catch(() => {
+        render();
+      });
+  });
+
+  // ───────────────────────────────────────────────
+  // RENDER
+  // ───────────────────────────────────────────────
+  function render() {
+    document.getElementById('countBadge').textContent = products.length;
+    const list = document.getElementById('productList');
+
+    if (products.length === 0) {
+      list.innerHTML = `<div class="empty-state">
+        <div class="icon">📦</div>
+        <h3>No products yet</h3>
+        <p>Click "+ Add New Product" to get started.</p>
+      </div>`;
+    } else {
+      list.innerHTML = products.map(p => `
+        <div class="product-item">
+          <img class="product-thumb" src="${escHtml(p.image)}" alt="" onerror="this.src=''" />
+          <div class="product-info">
+            <div class="product-title">${escHtml(p.title)}</div>
+            <div class="product-meta">
+              <span class="meta-pill pill-price">${escHtml(p.price)}</span>
+              <span class="meta-pill pill-cat">${escHtml(p.category)}</span>
+              <span class="meta-pill pill-rating">⭐ ${p.rating}</span>
+              ${p.badge ? `<span class="meta-pill pill-badge">${escHtml(p.badge)}</span>` : ''}
+            </div>
+          </div>
+          <div class="product-actions">
+            <button class="btn btn-ghost btn-sm" onclick="openEditModal(${p.id})">✏️ Edit</button>
+            <button class="btn btn-red btn-sm" onclick="deleteProduct(${p.id})">🗑</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    renderFilters();
+  }
+
+  function renderFilters() {
+    const fl = document.getElementById('filterList');
+    fl.innerHTML = filters.map((f, i) => `
+      <div class="filter-row">
+        <input type="text" value="${escHtml(f.label)}" placeholder="Label (e.g. Kitchen)" oninput="updateFilter(${i},'label',this.value)" />
+        <input type="text" value="${escHtml(f.value)}" placeholder="Value (e.g. kitchen)" oninput="updateFilter(${i},'value',this.value)" />
+        <button class="remove-btn" onclick="removeFilter(${i})" ${i === 0 ? 'disabled title="Cannot remove All filter"' : ''}>✕</button>
+      </div>
+    `).join('');
+  }
+
+  // ───────────────────────────────────────────────
+  // MODAL
+  // ───────────────────────────────────────────────
+  function openAddModal() {
+    editingId = null;
+    clearForm();
+    document.getElementById('modalTitle').textContent = 'Add New Product';
+    document.getElementById('overlay').classList.remove('hidden');
+  }
+
+  function openEditModal(id) {
+    editingId = id;
+    const p = products.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('f_title').value = p.title || '';
+    document.getElementById('f_price').value = p.price || '';
+    document.getElementById('f_originalPrice').value = p.originalPrice || '';
+    document.getElementById('f_link').value = p.link || '';
+    document.getElementById('f_image').value = p.image || '';
+    document.getElementById('f_category').value = p.category || '';
+    document.getElementById('f_rating').value = p.rating !== undefined ? p.rating : '';
+    document.getElementById('f_reviews').value = p.reviews || '';
+    document.getElementById('f_badge').value = p.badge || '';
+    document.getElementById('f_b1').value = p.benefits?.[0] || '';
+    document.getElementById('f_b2').value = p.benefits?.[1] || '';
+    document.getElementById('f_b3').value = p.benefits?.[2] || '';
+    updateImagePreview();
+    document.getElementById('modalTitle').textContent = 'Edit Product';
+    document.getElementById('overlay').classList.remove('hidden');
+  }
+
+  function closeModal() {
+    document.getElementById('overlay').classList.add('hidden');
+  }
+
+  function closeModalOnBg(e) {
+    if (e.target === document.getElementById('overlay')) closeModal();
+  }
+
+  function clearForm() {
+    ['f_title','f_price','f_originalPrice','f_link','f_image','f_category','f_rating','f_reviews','f_badge','f_b1','f_b2','f_b3']
+      .forEach(id => { document.getElementById(id).value = ''; });
+    const prev = document.getElementById('imagePreview');
+    prev.src = '';
+    prev.classList.add('hidden');
+  }
+
+  function updateImagePreview() {
+    const url = document.getElementById('f_image').value.trim();
+    const img = document.getElementById('imagePreview');
+    if (url) { img.src = url; }
+    else { img.classList.add('hidden'); }
+  }
+
+  // ───────────────────────────────────────────────
+  // SAVE / DELETE
+  // ───────────────────────────────────────────────
+  function saveProduct() {
+    const title = document.getElementById('f_title').value.trim();
+    const price = document.getElementById('f_price').value.trim();
+    const link  = document.getElementById('f_link').value.trim();
+    const image = document.getElementById('f_image').value.trim();
+    const category = document.getElementById('f_category').value.trim();
+    const b1 = document.getElementById('f_b1').value.trim();
+    const b2 = document.getElementById('f_b2').value.trim();
+    const b3 = document.getElementById('f_b3').value.trim();
+
+    if (!title || !price || !link || !image || !category || !b1 || !b2 || !b3) {
+      showToast('⚠️', 'Please fill in all required fields!');
+      return;
+    }
+
+    const product = {
+      id: editingId !== null ? editingId : nextId++,
+      title,
+      price,
+      originalPrice: document.getElementById('f_originalPrice').value.trim() || undefined,
+      image,
+      link,
+      rating: parseFloat(document.getElementById('f_rating').value) || 4.0,
+      reviews: document.getElementById('f_reviews').value.trim() || '',
+      category,
+      badge: document.getElementById('f_badge').value.trim() || '',
+      benefits: [b1, b2, b3]
+    };
+
+    if (editingId !== null) {
+      const idx = products.findIndex(p => p.id === editingId);
+      if (idx !== -1) products[idx] = product;
+    } else {
+      products.push(product);
+    }
+
+    closeModal();
+    render();
+    showToast('✅', editingId !== null ? 'Product updated!' : 'Product added!');
+  }
+
+  function deleteProduct(id) {
+    if (!confirm('Delete this product? This cannot be undone.')) return;
+    products = products.filter(p => p.id !== id);
+    render();
+    showToast('🗑', 'Product deleted.');
+  }
+
+  // ───────────────────────────────────────────────
+  // FILTERS
+  // ───────────────────────────────────────────────
+  function addFilter() {
+    filters.push({ label: '', value: '' });
+    renderFilters();
+  }
+  function removeFilter(i) {
+    if (i === 0) return;
+    filters.splice(i, 1);
+    renderFilters();
+  }
+  function updateFilter(i, key, val) {
+    filters[i][key] = val;
+  }
+
+  // ───────────────────────────────────────────────
+  // DOWNLOAD JSON
+  // ───────────────────────────────────────────────
+  function downloadJSON() {
+    const data = { products, filters };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'products.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('⬇', 'Downloaded products.json!');
+  }
+
+  // ───────────────────────────────────────────────
+  // LOAD FROM FILE
+  // ───────────────────────────────────────────────
+  function loadFromFile() {
+    document.getElementById('fileInput').click();
+  }
+
+  function handleFileLoad(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        products = data.products || [];
+        filters = data.filters || filters;
+        nextId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+        render();
+        showToast('📂', 'File loaded successfully!');
+      } catch {
+        showToast('❌', 'Invalid JSON file.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  }
+
+  // ───────────────────────────────────────────────
+  // TOAST
+  // ───────────────────────────────────────────────
+  let toastTimer;
+  function showToast(icon, msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastIcon').textContent = icon;
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.add('hidden'), 3000);
+  }
+
+  // ───────────────────────────────────────────────
+  // UTILS
+  // ───────────────────────────────────────────────
+  function escHtml(str) {
+    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+</script>
+
+</body>
+</html>
